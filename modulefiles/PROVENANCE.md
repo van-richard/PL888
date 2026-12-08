@@ -51,6 +51,23 @@ original `modulefiles.tar.gz` archives, not the final imported site trees.
   reconciliation. Source traceability and syntax checks do not establish that
   installed software runs correctly; target-machine validation is required.
 
+## Preserved validation limitations
+
+- `sites/alcf/conda/qmhub-cray.lua` has a Lua syntax error at line 12,
+  identical to the collected live file. The separate pre-existing
+  `containers/miniforge3-base.lua` example also remains invalid. Neither was
+  repaired as part of this behavior-preserving import.
+- On Lynnx's Lmod 8.7.34, `module show qmhub2` and
+  `module show qmhub2-mlpui` fail when formatting their boolean `pushenv`
+  argument. Both selectors load and unload successfully; this display issue
+  also exists in the collected source.
+- Imported files retain their original whitespace. Git whitespace diagnostics
+  for those files describe the source snapshots, rather than new formatting.
+
+Representative Q-Chem, QMHub, and Sander modules loaded and unloaded
+successfully in disposable shells on Lynnx, Pete, OSCER, HPCC, Polaris, and
+Crux. These checks did not submit jobs or run scientific workloads.
+
 See [README.md](README.md) for the review, deployment, and rollback workflow.
 Deployment status belongs in the per-machine rollout record; this file describes
 collection provenance only.
