@@ -21,7 +21,7 @@ fi
 
 _machine="${MACHINE:-$(hostname -s)}"
 case "$_machine" in
-    lynnx|pete|oscer|hpcc|alcf|polaris|crux)
+    lynnx|pete|oscer|hpcc|alcf|polaris|crux|cim)
         set_modules "$_machine"
         ;;
     *)
