@@ -10,7 +10,7 @@ PL888_MODULEFILES_ROOT="${PL888_MODULEFILES_ROOT:-$_sm_script_dir}"
 
 _sm_valid() {
   case "${1:-}" in
-    lynnx|pete|oscer|hpcc) return 0 ;;
+    lynnx|pete|oscer|hpcc|alcf|polaris|crux) return 0 ;;
     *) return 1 ;;
   esac
 }
@@ -20,21 +20,41 @@ _sm_have_module() {
   type module &>/dev/null
 }
 
+_sm_site_name() {
+  # Polaris and Crux share one software installation and modulefile tree.
+  case "$1" in
+    polaris|crux) printf '%s\n' alcf ;;
+    *) printf '%s\n' "$1" ;;
+  esac
+}
+
 _sm_find_machine_module_dirs() {
-  # Prefer the canonical sites layout.
-  local m="$1" d
+  # module use prepends each entry, so apps precedes conda in MODULEPATH.
+  local m d
+  m="$(_sm_site_name "$1")"
+  if [[ "$m" == oscer ]]; then
+    d="$PL888_MODULEFILES_ROOT/sites/oscer"
+    [[ -d "$d" ]] && printf '%s\n' "$d"
+    return 0
+  fi
   for d in "$PL888_MODULEFILES_ROOT/sites/$m/conda" "$PL888_MODULEFILES_ROOT/sites/$m/apps"; do
     [[ -d "$d" ]] && printf '%s\n' "$d"
   done
 }
 
 _sm_unuse_all_user_machine_dirs() {
-  # Avoid path bloat when switching machines repeatedly.
-  local m d
-  for m in lynnx pete oscer hpcc; do
-    for d in "$PL888_MODULEFILES_ROOT/sites/$m/conda" "$PL888_MODULEFILES_ROOT/sites/$m/apps"; do
-      [[ -d "$d" ]] || continue
-      module unuse "$d" >/dev/null 2>&1 || true
+  # Remove only paths owned by this modulefile tree, including legacy aliases.
+  # Do not require directories to exist: old paths can survive a repo update.
+  local m base suffix
+  for m in lynnx pete oscer hpcc alcf polaris crux; do
+    for base in "$PL888_MODULEFILES_ROOT/sites/$m" "$PL888_MODULEFILES_ROOT/$m"; do
+      for suffix in /conda /apps ''; do
+        module unuse "$base$suffix" >/dev/null 2>&1 || true
+      done
+      if [[ "$m" == pete ]]; then
+        module unuse "$base/conda_environments" >/dev/null 2>&1 || true
+        module unuse "$base/softwares" >/dev/null 2>&1 || true
+      fi
     done
   done
 }
@@ -57,7 +77,8 @@ _sm_prune_lynnx_system_dirs() {
 
 sm_apply_modulepath() {
   # Why: Keep MODULEPATH aligned with $MACHINE across interactive & non-interactive shells.
-  local m="$1" path found=0
+  local m="$1" path site found=0
+  site="$(_sm_site_name "$m")"
   _sm_have_module || return 0
   _sm_unuse_all_user_machine_dirs
   while IFS= read -r path; do
@@ -67,7 +88,7 @@ sm_apply_modulepath() {
   done < <(_sm_find_machine_module_dirs "$m")
   if [[ "$found" -eq 0 ]]; then
     printf "Warning: no modulefiles directory found for '%s' under %s/sites/%s\n" \
-      "$m" "$PL888_MODULEFILES_ROOT" "$m" >&2
+      "$m" "$PL888_MODULEFILES_ROOT" "$site" >&2
   fi
   if [[ "$m" == "lynnx" ]]; then
     _sm_prune_lynnx_system_dirs
@@ -77,11 +98,11 @@ sm_apply_modulepath() {
 set_modules() {
   local arg="${1:-${MACHINE:-}}"
   if [[ -z "$arg" ]]; then
-    printf 'Warning: MACHINE not provided. Allowed: lynnx, pete, oscer, hpcc.\n' >&2
+    printf 'Warning: MACHINE not provided. Allowed: lynnx, pete, oscer, hpcc, alcf, polaris, crux.\n' >&2
     return 1
   fi
   if ! _sm_valid "$arg"; then
-    printf "Warning: invalid machine '%s'. Allowed: lynnx, pete, oscer, hpcc.\n" "$arg" >&2
+    printf "Warning: invalid machine '%s'. Allowed: lynnx, pete, oscer, hpcc, alcf, polaris, crux.\n" "$arg" >&2
     return 1
   fi
   export MACHINE="$arg"

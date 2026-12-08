@@ -1,5 +1,5 @@
 --- Point to package 
-local Base   = pathJoin("/scratch/van/Programs/24-gpu")
+local Base   = pathJoin("/scratch/van/Programs/amber24-gpu")
 
 --- environment
 load("gcc/11.2.0")

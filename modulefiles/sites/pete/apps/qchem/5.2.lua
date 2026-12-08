@@ -13,8 +13,8 @@ load(TargetMPI)
 setenv(        "QC", pathJoin(Base, "trunk2"))
 setenv(     "QCAUX", pathJoin(Base, "qcaux"))
 setenv("QCPLATFORM", "LINUX_Ix86_64")
-setenv( "QCSCRATCH", pathJoin("scratch", os.getenv("USER")))
-setenv(    "RUNCPP", pathJoin("lib", "cpp"))
+setenv( "QCSCRATCH", pathJoin("/scratch", os.getenv("USER")))
+setenv(    "RUNCPP", pathJoin("/lib", "cpp"))
 
 --- from qchem.setup.sh
 prepend_path("PATH", pathJoin(Base, "trunk2/bin"        ))
@@ -34,8 +34,8 @@ set_alias("progman", "cd $QC/progman")
 set_alias( "scfman", "cd $QC/scfman")
 set_alias( "setman", "cd $QC/setman")
 
-cmd = "unset QC; unset QCAUX; unset QCPLATFORM; unset QCSCRATCH; unset RUNCPP" 
-execute{cmd=cmd, modeA={"unload"}}
+-- Lmod reverses setenv/prepend_path on unload; avoid late shell unsets
+-- that would clear the replacement module during a version switch.
 
 if (mode() == {'unload'}) then
     remove_path("PATH", pathJoin(Base, "trunk2/bin"        ))
