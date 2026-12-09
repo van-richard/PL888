@@ -1,6 +1,8 @@
 help([[
-Cimarron QMHub vibing-mlpui b5c26ff with MLPUI fae948d, CPython 3.12,
-native helPME, and PyTorch 2.11.0+cu128. This tested source pin is deliberate.
+Cimarron QMHub vibing-mlpui, package baseline b5c26ff with MLPUI fae948d,
+CPython 3.12, native helPME and PyTorch 2.11.0+cu128. The package baseline is
+retained with the qualified SQM/LREC source overlay. See REPAIR_VALIDATION.md
+and deployment provenance for the published repair commit.
 Select Sander and Q-Chem separately. For CUDA compilation, explicitly load
 cuda/12.8.1. Keep caches and simulation output in your own writable space.
 No Conda activation or global library/thread overrides are applied.

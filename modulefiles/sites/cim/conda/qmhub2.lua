@@ -1,6 +1,8 @@
 help([[
-Cimarron QMHub vibing, pinned to commit 4cde6ecc, in a shared CPython 3.12
-environment. Native helPME is built for this host. Select Sander and Q-Chem
+Cimarron QMHub vibing in a shared CPython 3.12 environment. Package baseline
+commit 4cde6ecc is retained with the qualified SQM/LREC source overlay.
+See REPAIR_VALIDATION.md and deployment provenance for the published repair
+commit. Native helPME is built for this host. Select Sander and Q-Chem
 separately. This module selects executables without activating Conda or
 changing backend libraries or thread settings. Run in your own work directory.
 ]])
