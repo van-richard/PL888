@@ -13,6 +13,7 @@ and intentional deletions. See [PROVENANCE.md](PROVENANCE.md) for the sources.
 | OU/OSCER | `sites/oscer` (flat module tree) | `oscer` |
 | Brandeis/HPCC | `sites/hpcc/{apps,conda}` | `hpcc` |
 | ALCF/Polaris/Crux | `sites/alcf/{apps,conda}` | `polaris`, `crux` |
+| Cimarron | `sites/cim/{apps,conda}` | `cim` |
 
 `templates/` holds shared Conda definitions referenced by site symlinks. Preserve
 those targets when copying a site tree. `examples/` and `containers/` are
@@ -31,7 +32,7 @@ source /path/to/PL888/modulefiles/set_modules.sh
 set_modules pete
 ```
 
-Accepted names are `lynnx`, `pete`, `oscer`, `hpcc`, `alcf`, `polaris`, and `crux`.
+Accepted names are `lynnx`, `pete`, `oscer`, `hpcc`, `alcf`, `polaris`, `crux`, and `cim`.
 `polaris` and `crux` select the same ALCF tree. `set_modules` exports `MACHINE`,
 replaces this repository's site paths in `MODULEPATH`, and adds the selected
 site's paths. OSCER uses its flat directory; the other sites use `apps` and
@@ -46,6 +47,13 @@ The imported sites use different Conda mechanisms. Some modules run activation
 hooks; others adjust paths reversibly. Inspect the selected definition and its
 site requirements before combining modules or using an already active Conda
 environment. The reconciliation does not standardize these behaviors.
+
+## Cimarron foundation
+
+Cimarron's shared clone is `/scratch/van/github/PL888`; software installations
+belong under `/scratch/van/Programs`. Select its initially empty module tree
+with `set_modules cim`. See [the Cimarron site notes](sites/cim/README.md) for
+shared-group permissions, explicit loading, and Slurm billing accounts.
 
 ## ALCF deployment
 

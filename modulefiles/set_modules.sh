@@ -10,7 +10,7 @@ PL888_MODULEFILES_ROOT="${PL888_MODULEFILES_ROOT:-$_sm_script_dir}"
 
 _sm_valid() {
   case "${1:-}" in
-    lynnx|pete|oscer|hpcc|alcf|polaris|crux) return 0 ;;
+    lynnx|pete|oscer|hpcc|alcf|polaris|crux|cim) return 0 ;;
     *) return 1 ;;
   esac
 }
@@ -46,7 +46,7 @@ _sm_unuse_all_user_machine_dirs() {
   # Remove only paths owned by this modulefile tree, including legacy aliases.
   # Do not require directories to exist: old paths can survive a repo update.
   local m base suffix
-  for m in lynnx pete oscer hpcc alcf polaris crux; do
+  for m in lynnx pete oscer hpcc alcf polaris crux cim; do
     for base in "$PL888_MODULEFILES_ROOT/sites/$m" "$PL888_MODULEFILES_ROOT/$m"; do
       for suffix in /conda /apps ''; do
         module unuse "$base$suffix" >/dev/null 2>&1 || true
@@ -98,11 +98,11 @@ sm_apply_modulepath() {
 set_modules() {
   local arg="${1:-${MACHINE:-}}"
   if [[ -z "$arg" ]]; then
-    printf 'Warning: MACHINE not provided. Allowed: lynnx, pete, oscer, hpcc, alcf, polaris, crux.\n' >&2
+    printf 'Warning: MACHINE not provided. Allowed: lynnx, pete, oscer, hpcc, alcf, polaris, crux, cim.\n' >&2
     return 1
   fi
   if ! _sm_valid "$arg"; then
-    printf "Warning: invalid machine '%s'. Allowed: lynnx, pete, oscer, hpcc, alcf, polaris, crux.\n" "$arg" >&2
+    printf "Warning: invalid machine '%s'. Allowed: lynnx, pete, oscer, hpcc, alcf, polaris, crux, cim.\n" "$arg" >&2
     return 1
   fi
   export MACHINE="$arg"
